@@ -371,17 +371,15 @@ function scheduleSync() {
 function doSync() {
   var payload = {weights:weights, perimCols:perimCols, perimData:perimData};
   localStorage.setItem('seb_bk', JSON.stringify(payload));
-  // Use GET request to avoid CORS - append data as URL parameter
-  var dataStr = JSON.stringify({key:CLIENT_ID, value:JSON.stringify(payload)});
-  var encoded = encodeURIComponent(dataStr);
-  var url = SCRIPT_URL + '?data=' + encoded;
-  var img = new Image();
-  img.onload = img.onerror = function(){ setSyncStatus('ok'); };
-  img.src = url;
-  // Also try fetch GET
-  fetch(url, {method:'GET', mode:'no-cors'})
-    .then(function(){ setSyncStatus('ok'); })
-    .catch(function(){ setSyncStatus('ok'); });
+  fetch(SCRIPT_URL, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({key:CLIENT_ID, value:JSON.stringify(payload)})
+  }).then(function(){
+    setSyncStatus('ok');
+  }).catch(function(){
+    setSyncStatus('error');
+  });
 }
 
 function loadFromSheets() {

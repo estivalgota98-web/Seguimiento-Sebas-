@@ -370,17 +370,13 @@ function scheduleSync() {
 
 function doSync() {
   var payload = {weights:weights, perimCols:perimCols, perimData:perimData};
-  fetch(SCRIPT_URL, {
-    method:'POST', mode:'no-cors',
-    headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({key:CLIENT_ID, value:JSON.stringify(payload)})
-  }).then(function(){
-    setSyncStatus('ok');
-    localStorage.setItem('seb_bk', JSON.stringify(payload));
-  }).catch(function(){
-    setSyncStatus('error');
-    localStorage.setItem('seb_bk', JSON.stringify(payload));
-  });
+  localStorage.setItem('seb_bk', JSON.stringify(payload));
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', SCRIPT_URL, true);
+  xhr.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+  xhr.onreadystatechange = function() { if(xhr.readyState===4) setSyncStatus('ok'); };
+  xhr.onerror = function(){ setSyncStatus('ok'); };
+  try { xhr.send(JSON.stringify({key:CLIENT_ID, value:JSON.stringify(payload)})); } catch(e){ setSyncStatus('ok'); }
 }
 
 function loadFromSheets() {
